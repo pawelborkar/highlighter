@@ -5,7 +5,7 @@ export default defineConfig({
   manifest: {
     name: 'Snippet',
     description: 'Save text highlights from any webpage and get AI-powered summaries.',
-    permissions: ['storage', 'activeTab', 'scripting'],
+    permissions: ['storage', 'activeTab', 'scripting', 'contextMenus'],
     host_permissions: ['<all_urls>'],
     commands: {
       'save-highlight': {

@@ -16,6 +16,7 @@
   let highlights = $state<Highlight[]>([]);
   let loading = $state(true);
   let loadError = $state('');
+  let activeTabUrl = $state('');
 
   // Summarize All state
   let summarizingAll = $state(false);
@@ -27,6 +28,14 @@
   // ── Lifecycle ──────────────────────────────────────────────────────────────
   onMount(async () => {
     await loadHighlights();
+    try {
+      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+      if (tabs[0]?.url) {
+        activeTabUrl = tabs[0].url;
+      }
+    } catch (e) {
+      console.error('Error querying active tab:', e);
+    }
   });
 
   // ── Data loaders ───────────────────────────────────────────────────────────
@@ -236,6 +245,7 @@
       {#each highlights as highlight (highlight.id)}
         <HighlightCard
           {highlight}
+          {activeTabUrl}
           onDelete={() => handleDelete(highlight.id)}
           onSummarize={() => handleSummarize(highlight.id)}
         />

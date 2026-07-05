@@ -135,6 +135,41 @@ export default defineBackground(() => {
       // Content script not loaded on this page (e.g. chrome:// urls) — silently ignore
     }
   });
+
+  // ─── Context Menu ───────────────────────────────────────────────────────
+
+  browser.runtime.onInstalled.addListener(() => {
+    browser.contextMenus.create({
+      id: 'save-highlight-menu',
+      title: 'Save Highlight',
+      contexts: ['selection'],
+    });
+  });
+
+  browser.contextMenus.onClicked.addListener(async (info, tab) => {
+    if (info.menuItemId !== 'save-highlight-menu') return;
+    if (!info.selectionText || tab?.id == null) return;
+
+    try {
+      const highlights = await highlightsStorage.getValue();
+      const newHighlight: Highlight = {
+        id: crypto.randomUUID(),
+        text: info.selectionText.trim(),
+        url: tab.url ?? '',
+        pageTitle: tab.title ?? '',
+        createdAt: Date.now(),
+        ...(tab.favIconUrl ? { favicon: tab.favIconUrl } : {}),
+      };
+      await highlightsStorage.setValue([newHighlight, ...highlights]);
+
+      // Notify content script to show visual confirmation
+      await browser.tabs.sendMessage(tab.id, {
+        type: 'SAVE_CONFIRMATION',
+      });
+    } catch {
+      // Content script not loaded or tab closed — ignore
+    }
+  });
 });
 
 // ─── OpenAI helper ─────────────────────────────────────────────────────────

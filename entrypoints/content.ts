@@ -9,10 +9,12 @@ import SaveButton from '../components/SaveButton.svelte';
 interface TooltipController {
   show?: (x: number, y: number) => void;
   hide?: () => void;
+  showSaved?: (x: number, y: number) => void;
 }
 
 export default defineContentScript({
   matches: ['<all_urls>'],
+  cssInjectionMode: 'ui',
 
   async main(ctx) {
     const controller: TooltipController = {};
@@ -136,15 +138,43 @@ export default defineContentScript({
     document.addEventListener('click', onDocumentClick);
     document.addEventListener('selectionchange', onSelectionChange);
 
-    // ─── Keyboard shortcut (message from background) ──────────────────────
+    // ─── Keyboard shortcut and context menu listeners ──────────────────────
 
     browser.runtime.onMessage.addListener((rawMessage: unknown) => {
       const msg = rawMessage as { type?: string };
+      
+      if (msg.type === 'SAVE_CONFIRMATION') {
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) return;
+        let rect: DOMRect;
+        try {
+          const range = selection.getRangeAt(0);
+          rect = range.getBoundingClientRect();
+        } catch {
+          return;
+        }
+        const x = rect.left + rect.width / 2;
+        const y = rect.top - 10;
+        controller.showSaved?.(x, y);
+        return;
+      }
+
       if (msg.type !== 'SAVE_SELECTION_FROM_KEYBOARD') return;
 
       const selection = window.getSelection();
       const text = selection?.toString().trim() ?? '';
       if (text.length < 10) return;
+
+      let rect: DOMRect;
+      try {
+        const range = selection!.getRangeAt(0);
+        rect = range.getBoundingClientRect();
+      } catch {
+        return;
+      }
+
+      const x = rect.left + rect.width / 2;
+      const y = rect.top - 10;
 
       browser.runtime.sendMessage({
         type: 'SAVE_HIGHLIGHT',
@@ -152,7 +182,9 @@ export default defineContentScript({
         url: location.href,
         pageTitle: document.title,
         favicon: getFaviconUrl(),
-      });
+      }).then(() => {
+        controller.showSaved?.(x, y);
+      }).catch(() => {});
     });
 
     // ─── Cleanup ──────────────────────────────────────────────────────────

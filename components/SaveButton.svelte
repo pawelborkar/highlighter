@@ -8,6 +8,7 @@
   interface TooltipController {
     show?: (x: number, y: number) => void;
     hide?: () => void;
+    showSaved?: (x: number, y: number) => void;
   }
 
   interface Props {
@@ -38,6 +39,18 @@
       visible = false;
       saved = false;
       saving = false;
+    };
+
+    controller.showSaved = (x: number, y: number) => {
+      tooltipX = x;
+      tooltipY = y;
+      visible = true;
+      saved = true;
+      saving = false;
+      setTimeout(() => {
+        visible = false;
+        saved = false;
+      }, 1000);
     };
   });
 
@@ -89,7 +102,7 @@
       <span class="label">Saving…</span>
     {:else}
       <span class="icon" aria-hidden="true">✏️</span>
-      <span class="label">Save Highlight</span>
+      <span class="label">Save Highlight?</span>
     {/if}
   </div>
 {/if}
@@ -132,7 +145,7 @@
     cursor: pointer;
     user-select: none;
 
-    /* Light mode default (shadow DOM doesn't inherit prefers-color-scheme
+    /* Dark mode default (shadow DOM doesn't inherit prefers-color-scheme
        via CSS vars from outside; we inline both modes here) */
     background: #262626;
     color: #ffffff;
@@ -150,9 +163,9 @@
 
   @media (prefers-color-scheme: light) {
     .tooltip {
-      background: #f3f4f6;
+      background: #ffffff;
       color: #111827;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
       border: 1px solid #e5e7eb;
     }
   }
@@ -164,7 +177,7 @@
 
   @media (prefers-color-scheme: light) {
     .tooltip:hover {
-      background: #eaeaec;
+      background: #f9fafb;
     }
   }
 
