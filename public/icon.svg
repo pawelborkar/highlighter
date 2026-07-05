@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1A1A1A"/>
+      <stop offset="100%" style="stop-color:#262626"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFE55C"/>
+      <stop offset="100%" style="stop-color:#E6C000"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="128" height="128" rx="22" fill="url(#bg)"/>
+  <!-- Pen body -->
+  <rect x="48" y="18" width="32" height="64" rx="7" fill="url(#shine)"/>
+  <!-- Pen top cap -->
+  <rect x="48" y="18" width="32" height="16" rx="7" fill="#C4A000"/>
+  <!-- Pen clip -->
+  <rect x="72" y="22" width="7" height="50" rx="3.5" fill="#B89400" opacity="0.7"/>
+  <!-- Pen tip -->
+  <polygon points="48,82 80,82 64,110" fill="#E6C000"/>
+  <polygon points="56,82 72,82 64,98" fill="#C4A000"/>
+  <!-- Highlight bar decoration -->
+  <rect x="20" y="114" width="88" height="7" rx="3.5" fill="#FFD700" opacity="0.35"/>
+</svg>
